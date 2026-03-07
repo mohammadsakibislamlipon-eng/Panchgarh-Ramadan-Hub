@@ -5,6 +5,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600;800&family=Amiri:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     
+    <!-- Google AdSense Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5219943281312912" crossorigin="anonymous"></script>
+    
     <style>
         :root {
             --neon-emerald: #00ffa2;
@@ -202,7 +205,6 @@
             border-bottom: none;
         }
 
-        /* PDF card styles */
         .pdf-card {
             transition: all 0.3s ease;
         }
@@ -227,7 +229,6 @@
             box-shadow: 0 0 30px rgba(0, 255, 162, 0.5);
         }
         
-        /* Sakib link style */
         .sakib-link {
             cursor: pointer;
             text-decoration: none;
@@ -235,10 +236,121 @@
         .sakib-link:hover {
             filter: drop-shadow(0 0 8px var(--neon-emerald));
         }
+
+        /* Ad Modal Styles */
+        .ad-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .ad-modal.active {
+            display: flex;
+        }
+        
+        .ad-container {
+            width: 90%;
+            max-width: 400px;
+            background: linear-gradient(145deg, rgba(0,20,30,0.95), rgba(0,0,0,0.98));
+            border: 2px solid var(--neon-cyan);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 0 50px var(--neon-cyan);
+        }
+        
+        .timer-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--neon-emerald);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px auto;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--neon-emerald);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px var(--neon-emerald); }
+            50% { box-shadow: 0 0 40px var(--neon-emerald); }
+        }
+        
+        .locked-content {
+            filter: blur(5px);
+            pointer-events: none;
+            user-select: none;
+            position: relative;
+        }
+        
+        .unlock-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border-radius: 32px;
+            backdrop-filter: blur(3px);
+        }
+        
+        .unlock-button {
+            background: linear-gradient(135deg, var(--neon-cyan), #0066ff);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 30px var(--neon-cyan);
+            animation: pulse 2s infinite;
+        }
     </style>
 </head>
 <body class="max-w-md mx-auto min-h-screen relative">
     <div class="particles"></div>
+
+    <!-- Ad Modal -->
+    <div id="adModal" class="ad-modal">
+        <div class="ad-container text-center">
+            <h3 class="cyber-font text-xl font-bold text-cyan-400 mb-4 glow-cyan">📺 একটি বিজ্ঞাপন দেখুন</h3>
+            <p class="text-white mb-4">পরবর্তী ১ ঘন্টা কন্টেন্ট আনলক করতে একটি বিজ্ঞাপন দেখুন</p>
+            
+            <div id="adTimer" class="timer-circle">5</div>
+            
+            <!-- Google Ad Space -->
+            <div id="adSpace" class="my-4 min-h-[100px] bg-black/50 rounded-xl flex items-center justify-center border border-cyan-500/30">
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-5219943281312912"
+                     data-ad-slot="1234567890" <!-- আপনার এড স্লট বসান -->
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>
+                     (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+            
+            <button id="watchAdBtn" class="cyber-play-btn px-6 py-3 rounded-full text-sm font-bold" onclick="watchAd()">
+                ▶ বিজ্ঞাপন দেখুন
+            </button>
+            <p class="text-[10px] text-slate-400 mt-4">বিজ্ঞাপন শেষ হলে স্বয়ংক্রিয়ভাবে আনলক হবে</p>
+        </div>
+    </div>
 
     <header class="sticky top-0 z-50 bg-transparent backdrop-blur-lg px-6 py-4 border-b border-white/5 flex justify-between items-center">
         <div class="flex-1">
@@ -251,15 +363,19 @@
             <div class="flex items-center gap-1 bg-black/30 px-3 py-1 rounded-full border border-cyan-500/30">
                 <span class="w-2 h-2 bg-cyan-400 rounded-full animate-ping absolute"></span>
                 <span class="w-2 h-2 bg-cyan-400 rounded-full relative"></span>
-                <!-- Sakib link - opens Facebook -->
-                <a href="https://www.facebook.com/@MohammodSakibIslamLipon/?hr=1&wtsid=rdr_0q3mpwBLkm6nGBiH2" target="_blank" class="sakib-link">
+                <a href="https://www.facebook.com/মহাম্মদশাকিবীস্লাম্লিপন" target="_blank" class="sakib-link">
                     <p class="text-[8px] text-cyan-200 font-bold uppercase tracking-widest" id="designer-credit">Designed by Sakib</p>
                 </a>
             </div>
         </div>
     </header>
 
-    <div id="quran-player-bar" class="fixed bottom-36 left-6 right-6 glass-card !rounded-2xl p-4 z-50 hidden border-l-4 border-l-cyan-400 shadow-[0_25px_50px_rgba(0,0,0,0.9)] animate-bounce-short">
+    <!-- Timer Display for Unlocked Status -->
+    <div id="unlockTimer" class="fixed top-20 right-4 z-50 glass-card !rounded-full px-4 py-2 text-xs font-bold hidden">
+        <span id="timerDisplay" class="text-cyan-400"></span>
+    </div>
+
+    <div id="quran-player-bar" class="fixed bottom-36 left-6 right-6 glass-card !rounded-2xl p-4 z-40 hidden border-l-4 border-l-cyan-400 shadow-[0_25px_50px_rgba(0,0,0,0.9)] animate-bounce-short">
         <div class="flex items-center gap-5">
             <div class="w-12 h-12 bg-gradient-to-tr from-cyan-600 to-cyan-300 rounded-xl flex items-center justify-center text-black shadow-[0_0_20px_#00f3ff] animate-spin-slow border border-white/20">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="3" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
@@ -345,11 +461,13 @@
             <div id="hadith-list" class="space-y-6"></div>
         </section>
 
-        <!-- PDF Section - Now with your website link -->
+        <!-- PDF Section - Locked Content -->
         <section id="pdf" class="tab-content space-y-6">
             <h2 class="text-3xl font-black cyber-font gradient-gold mb-8 tracking-widest text-center" id="pdf-title">সহীহ বুখারী (পিডিএফ)</h2>
             
-            <div class="glass-card p-8 pdf-card text-center">
+            <div id="pdfContent" class="glass-card p-8 pdf-card text-center relative">
+                <!-- Unlock overlay will be added by JavaScript if not unlocked -->
+                
                 <div class="mb-6">
                     <span class="text-6xl mb-4 inline-block">📚</span>
                 </div>
@@ -360,7 +478,6 @@
                     সম্পূর্ণ ৬ খণ্ড পিডিএফ পড়তে নিচের বাটনে ক্লিক করুন।
                 </p>
                 
-                <!-- Your website link button -->
                 <a href="https://nexusforfree.page.gd/" 
                    target="_blank" 
                    rel="noopener noreferrer" 
@@ -390,8 +507,8 @@
 
     </main>
 
-    <!-- নিচের নেভিগেশন (৭টি বাটন) -->
-    <nav class="fixed left-6 right-6 floating-nav px-2 py-5 flex justify-around items-center z-50 overflow-x-auto">
+    <!-- নিচের নেভিগেশন -->
+    <nav class="fixed left-6 right-6 floating-nav px-2 py-5 flex justify-around items-center z-40 overflow-x-auto">
         <button onclick="switchTab('home', event)" class="nav-btn nav-active flex flex-col items-center gap-1.5 transition-all flex-shrink-0" id="nav-home">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
             <span class="text-[7px] font-black cyber-font tracking-widest">HOME</span>
@@ -408,7 +525,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
             <span class="text-[7px] font-black cyber-font tracking-widest">HADITH</span>
         </button>
-        <button onclick="switchTab('pdf', event)" class="nav-btn text-slate-500 flex flex-col items-center gap-1.5 transition-all flex-shrink-0" id="nav-pdf">
+        <button onclick="checkAndOpenTab('pdf', event)" class="nav-btn text-slate-500 flex flex-col items-center gap-1.5 transition-all flex-shrink-0" id="nav-pdf">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
             <span class="text-[7px] font-black cyber-font tracking-widest">PDF</span>
         </button>
@@ -431,6 +548,13 @@
         let currentLanguage = 'bn';
         let surahList = [];
         let namesList = [];
+        
+        // Ad Unlock System Variables
+        let isUnlocked = false;
+        let unlockTime = 0;
+        let timerInterval = null;
+        let adTimer = 5;
+        let adInterval = null;
 
         // ---------- City time difference data ----------
         const cityData = [
@@ -504,6 +628,130 @@
                 'city-table-title': 'Time difference from Dhaka'
             }
         };
+
+        // ---------- Ad Unlock Functions ----------
+        function checkAndOpenTab(tabId, event) {
+            if (tabId === 'pdf' && !isUnlocked) {
+                showAdModal();
+                return;
+            }
+            switchTab(tabId, event);
+        }
+
+        function showAdModal() {
+            const modal = document.getElementById('adModal');
+            modal.classList.add('active');
+            startAdTimer();
+        }
+
+        function startAdTimer() {
+            adTimer = 5;
+            document.getElementById('adTimer').innerText = adTimer;
+            
+            adInterval = setInterval(() => {
+                adTimer--;
+                document.getElementById('adTimer').innerText = adTimer;
+                
+                if (adTimer <= 0) {
+                    clearInterval(adInterval);
+                    unlockContent();
+                }
+            }, 1000);
+        }
+
+        function watchAd() {
+            // Simulate ad watch - in production, this would be actual ad completion
+            // For demo, we'll just start the timer
+            document.getElementById('watchAdBtn').disabled = true;
+            document.getElementById('watchAdBtn').style.opacity = '0.5';
+        }
+
+        function unlockContent() {
+            clearInterval(adInterval);
+            isUnlocked = true;
+            unlockTime = Date.now() + (60 * 60 * 1000); // 1 hour from now
+            
+            document.getElementById('adModal').classList.remove('active');
+            
+            // Show timer
+            document.getElementById('unlockTimer').classList.remove('hidden');
+            
+            // Remove overlay from PDF section
+            const pdfContent = document.getElementById('pdfContent');
+            const existingOverlay = pdfContent.querySelector('.unlock-overlay');
+            if (existingOverlay) {
+                existingOverlay.remove();
+            }
+            
+            // Start countdown timer
+            startUnlockTimer();
+            
+            // Switch to PDF tab
+            switchTab('pdf', { currentTarget: document.getElementById('nav-pdf') });
+        }
+
+        function startUnlockTimer() {
+            timerInterval = setInterval(() => {
+                const now = Date.now();
+                const timeLeft = unlockTime - now;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isUnlocked = false;
+                    document.getElementById('unlockTimer').classList.add('hidden');
+                    
+                    // Add overlay back
+                    const pdfContent = document.getElementById('pdfContent');
+                    const overlay = document.createElement('div');
+                    overlay.className = 'unlock-overlay';
+                    overlay.innerHTML = '<button class="unlock-button" onclick="showAdModal()">🔓 বিজ্ঞাপন দেখে আনলক করুন</button>';
+                    pdfContent.appendChild(overlay);
+                    
+                    return;
+                }
+                
+                const minutes = Math.floor(timeLeft / (60 * 1000));
+                const seconds = Math.floor((timeLeft % (60 * 1000)) / 1000);
+                document.getElementById('timerDisplay').innerText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Check saved unlock status from localStorage
+        function checkSavedUnlock() {
+            const savedTime = localStorage.getItem('unlockTime');
+            if (savedTime) {
+                const timeLeft = parseInt(savedTime) - Date.now();
+                if (timeLeft > 0) {
+                    isUnlocked = true;
+                    unlockTime = parseInt(savedTime);
+                    document.getElementById('unlockTimer').classList.remove('hidden');
+                    startUnlockTimer();
+                    
+                    // Remove overlay if exists
+                    const pdfContent = document.getElementById('pdfContent');
+                    const existingOverlay = pdfContent.querySelector('.unlock-overlay');
+                    if (existingOverlay) {
+                        existingOverlay.remove();
+                    }
+                } else {
+                    localStorage.removeItem('unlockTime');
+                }
+            }
+            
+            // If not unlocked, add overlay
+            if (!isUnlocked) {
+                const pdfContent = document.getElementById('pdfContent');
+                const overlay = document.createElement('div');
+                overlay.className = 'unlock-overlay';
+                overlay.innerHTML = '<button class="unlock-button" onclick="showAdModal()">🔓 বিজ্ঞাপন দেখে আনলক করুন</button>';
+                pdfContent.appendChild(overlay);
+            }
+        }
+
+        // Save unlock time to localStorage
+        function saveUnlockTime() {
+            localStorage.setItem('unlockTime', unlockTime.toString());
+        }
 
         // ---------- Utility Functions ----------
         function applyLanguage(lang) {
@@ -692,7 +940,7 @@
         // ---------- Hadith ----------
         function renderHadith() {
             const hadiths = [
-                {ar: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", bn: "نিশ্চয় সকল কাজ নিয়্যাতের উপর নির্ভরশীল।", en: "Actions are but by intention."},
+                {ar: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", bn: "নিশ্চয় সকল কাজ নিয়্যাতের উপর নির্ভরশীল।", en: "Actions are but by intention."},
                 {ar: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", bn: "তোমাদের মধ্যে সর্বোত্তম ব্যক্তি যে কুরআন শেখে এবং অন্যকে শেখায়।", en: "The best among you are those who learn the Qur'an and teach it."},
                 {ar: "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", bn: "সেই মুসলিম যার জিহ্বা ও হাত থেকে অন্য মুসলিম নিরাপদ থাকে।", en: "A Muslim is one from whose tongue and hand other Muslims are safe."},
                 {ar: "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", bn: "তোমাদের কেউ ততক্ষণ পর্যন্ত ঈমানদার হতে পারবে না, যতক্ষণ না সে তার ভাইয়ের জন্য তা পছন্দ করে যা সে নিজের জন্য পছন্দ করে।", en: "None of you truly believes until he loves for his brother what he loves for himself."},
@@ -772,9 +1020,17 @@
             renderCityTable();
             setupAudio();
             applyLanguage('bn');
+            checkSavedUnlock();
         }
 
         init();
+
+        // Save unlock time before page unload
+        window.addEventListener('beforeunload', () => {
+            if (isUnlocked) {
+                saveUnlockTime();
+            }
+        });
     </script>
 
 </body></html>
